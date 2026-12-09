@@ -1,0 +1,140 @@
+/* Live Scores page. Builds on the matchup-card and lineup styles in site.css / restyle.css. */
+
+.live-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.live-dot {
+  width: 8px; height: 8px; flex: 0 0 auto;
+  background: var(--text-faint);
+}
+.live-dot.is-on { background: var(--miss); animation: live-pulse 1.6s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .live-dot.is-on { animation: none; } }
+.live-err { color: var(--miss); }
+
+.live-weeks {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 0 0 1.4em;
+  font-family: var(--font-mono);
+}
+.live-weeks button {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: 500 12.5px/1 var(--font-mono);
+  cursor: pointer;
+}
+.live-weeks button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.live-weeks button:disabled { color: var(--text-faint); cursor: default; opacity: .6; }
+.live-weeks button:not(:disabled):not([aria-pressed="true"]):hover { border-color: var(--rule); }
+.live-weeks-note { flex-basis: 100%; font-size: 12px; color: var(--text-faint); }
+
+.prose.live h2 { margin-top: 1.2em; margin-bottom: .2em; }
+.prose.live .live-weeks + h2 { margin-top: 0; }
+.live-sub { margin: 0 0 .8em; font-size: 14px; color: var(--text-dim); }
+.live-empty { color: var(--text-dim); font-size: 14px; }
+.live-seed {
+  margin-left: 4px;
+  font: 500 10.5px/1 var(--font-mono);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.live-game-label {
+  margin: 14px 0 0;
+  font: 500 11.5px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* playoff cards: fixed left/right sides, the leader in full color */
+.live-card .matchup-side.is-right { flex-direction: row-reverse; text-align: right; }
+.live-card .matchup-side.is-behind .matchup-score { color: var(--text-dim); }
+.live-card .matchup-side.is-ahead .matchup-result { background: var(--accent); color: var(--accent-ink); }
+.live-card .matchup-side.is-behind .matchup-result { color: var(--miss); }
+.live-card .matchup-scorers { white-space: normal; }
+.live-proj { color: var(--text-faint); }
+@media (max-width: 700px) {
+  .live-card .matchup-side.is-right {
+    flex-direction: row;
+    text-align: left;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* lineup rows: game status under each name, live games marked */
+.lineup-name { display: flex; flex-direction: column; }
+.lineup-player { overflow: hidden; text-overflow: ellipsis; }
+.lineup-lock { margin-right: 4px; font-size: 11px; }
+.pool-locks { display: block; font-size: 12px; color: var(--text-dim); }
+.lineup-game {
+  font-size: 11px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.lineup-row.is-live .lineup-game { color: var(--miss); font-weight: 700; }
+.lineup-row.is-pre .lineup-pts { color: var(--text-faint); }
+.lineup-proj {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+/* pools: ruled rows that open to a lineup */
+.pool { border-top: 1px solid var(--rule); margin: 0 0 2em; font-variant-numeric: tabular-nums; }
+.pool-line {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) repeat(4, 72px) 92px;
+  gap: 0 8px;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.pool-line.is-slutler { grid-template-columns: 24px minmax(0, 1fr) repeat(3, 92px); }
+.pool-head {
+  padding: 6px 0;
+  font: 500 11px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.pool-row { border-top: 1px solid var(--border); }
+.pool-row > summary { list-style: none; cursor: pointer; }
+.pool-row > summary::-webkit-details-marker { display: none; }
+.pool-row > summary::marker { content: none; }
+.pool-row > summary:hover .pool-name { color: var(--accent-text); }
+.pool-rk { font-weight: 800; color: var(--text-faint); }
+.pool-who { display: flex; flex-direction: column; min-width: 0; }
+.pool-name { font-weight: 800; }
+.pool-team, .pool-weeks-inline {
+  font-size: 12px;
+  color: var(--text-faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pool-weeks-inline { display: none; }
+.pool-num { text-align: right; white-space: nowrap; }
+.pool-wk { color: var(--text-dim); }
+.pool-total { font-weight: 800; font-size: 16px; }
+.pool-pen { color: var(--miss); }
+.pool-proj { display: block; font-size: 11px; font-weight: 500; color: var(--text-faint); }
+.pool-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 6px;
+  font: 500 10px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+.pool-badge.is-lead { background: var(--accent); color: var(--accent-ink); }
+.pool-badge.is-slut { background: var(--miss); color: #fff; }
+.pool-lineup { padding: 0 0 12px 32px; }
+.pool-lineup .lineup-label:first-child { margin-top: 0; }
+.pool-row[open] > summary { border-bottom: 1px solid var(--row-border); margin-bottom: 8px; }
+
+@media (max-width: 639px) {
+  .pool-line,
+  .pool-line.is-slutler { grid-template-columns: 22px minmax(0, 1fr) auto; }
+  .pool-wk,
+  .pool-head .pool-num:not(:last-child) { display: none; }
+  .pool-weeks-inline { display: block; white-space: normal; }
+  .pool-lineup { padding-left: 0; }
+}
