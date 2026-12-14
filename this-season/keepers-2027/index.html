@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>2027 Keeper Eligibility — Fantasy Fucks</title>
+<link rel="stylesheet" href="../../site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sometype+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../restyle.css">
+<script>
+  // Apply theme and sidebar state before first paint to avoid a flash.
+  (() => {
+    const root = document.documentElement;
+    let theme = null, collapsed = null;
+    try {
+      theme = localStorage.getItem("ff-theme");
+      collapsed = localStorage.getItem("ff-nav-collapsed");
+    } catch (e) {}
+    root.dataset.theme = theme || "light";
+    if (collapsed === "1") root.setAttribute("data-nav", "collapsed");
+  })();
+</script>
+<style>
+  /* Keeper-page specifics. Shared tokens and layout live in site.css. */
+  .content { padding-bottom: 80px; }
+
+  header.page {
+    padding: 32px 24px 20px;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 34px;
+    letter-spacing: -.03em;
+    font-weight: 800;
+    text-transform: none;
+  }
+  .legend {
+    max-width: 1500px;
+    margin: 0 auto 22px;
+    padding: 0 24px;
+  }
+  .legend h2 { margin: 0 0 8px; }
+  .legend p { margin: 0 0 5px; color: var(--text-dim); font-size: 13.5px; }
+  .legend p:last-child { margin-bottom: 0; }
+  .legend ul {
+    margin: 0 0 5px;
+    padding-left: 34px;
+    color: var(--text-dim);
+    font-size: 13.5px;
+  }
+  .legend li { margin: 2px 0; }
+  .legend a { color: var(--accent); }
+
+  .rules {
+    margin-top: 18px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .rules > summary {
+    padding: 11px 16px;
+    cursor: pointer;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    list-style: none;
+  }
+  .rules > summary::-webkit-details-marker { display: none; }
+  .rules > summary::before {
+    content: "▸";
+    display: inline-block;
+    margin-right: 8px;
+    color: var(--text-faint);
+  }
+  .rules[open] > summary::before { content: "▾"; }
+  .rules > summary:hover { color: var(--text); }
+  .rules-body {
+    padding: 4px 16px 18px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px 40px;
+  }
+  @media (min-width: 900px) {
+    .rules-body { grid-template-columns: 1fr 1fr; }
+  }
+  .rule { padding: 10px 0; min-width: 0; }
+  .rule h2 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+  .rule p { margin: 0 0 8px; color: var(--text-dim); font-size: 13.5px; }
+  .rule p:last-child { margin-bottom: 0; }
+  .rule em { color: var(--text-faint); font-style: normal; }
+  .rule .ex {
+    border-left: 2px solid var(--border);
+    padding: 8px 0 8px 12px;
+    font-size: 13px;
+    color: var(--text-faint);
+  }
+  .rule .ex b {
+    display: block;
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .rule p.ex b {
+    display: inline;
+    font-size: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+    margin: 0;
+  }
+  .rule .ex ul { margin: 0; padding: 0; list-style: none; }
+  .rule .ex li { margin-bottom: 3px; }
+  .rule .ex li span {
+    display: inline-block;
+    min-width: 88px;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  /* controls */
+  .controls {
+    position: sticky;
+    top: var(--topbar-h);
+    z-index: 20;
+    background: var(--controls-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+    margin-bottom: 24px;
+  }
+  .controls-inner {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  input[type="search"] {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    min-width: 260px;
+  }
+  input[type="search"]:focus { border-color: var(--accent); }
+  input[type="search"]::placeholder { color: var(--text-faint); }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+    transition: .12s;
+    user-select: none;
+  }
+  .chip:hover { color: var(--text); border-color: var(--chip-hover-border); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .spacer { flex: 1; }
+  .count { color: var(--text-faint); font-size: 13px; white-space: nowrap; }
+  button.chip {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* grid */
+  .grid {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(370px, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  .team {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .team.hidden { display: none; }
+  .team.champ { border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+
+  .team-head {
+    padding: 14px 16px;
+    background: var(--bg-elev-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--avatar-bg);
+    flex-shrink: 0;
+    object-fit: cover;
+  }
+  .team-id { min-width: 0; flex: 1; }
+  .team-name {
+    font-weight: 700;
+    font-size: 15.5px;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .team-owner { color: var(--text-faint); font-size: 12.5px; }
+  .keeper {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .keeper b { color: var(--text-dim); font-weight: 600; }
+  .team-meta { text-align: right; flex-shrink: 0; }
+
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+  }
+  .badge.p1 { background: color-mix(in srgb, var(--gold) var(--tint), transparent); color: var(--gold); }
+  .badge.p2 { background: color-mix(in srgb, var(--silver) var(--tint), transparent); color: var(--silver); }
+  .badge.p3 { background: color-mix(in srgb, var(--bronze) var(--tint), transparent); color: var(--bronze); }
+  .badge.p4 { background: color-mix(in srgb, var(--text-dim) var(--tint-soft), transparent); color: var(--text-dim); }
+  .badge.slutler { background: color-mix(in srgb, var(--slutler) var(--tint), transparent); color: var(--slutler); }
+
+  table { width: 100%; border-collapse: collapse; }
+  tbody.bench-body tr td { color: var(--text-dim); }
+  tr.row { border-top: 1px solid var(--row-border); }
+  tr.row:first-child { border-top: none; }
+  tr.row.hidden { display: none; }
+  tr.row.hit td { background: var(--hit-bg); }
+  td { padding: 9px 10px; vertical-align: middle; }
+
+  td.slot {
+    width: 44px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-align: center;
+    color: var(--text-faint);
+  }
+  .pos-pill {
+    display: inline-block;
+    min-width: 34px;
+    padding: 2px 0;
+    border-radius: var(--radius-pill);
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .03em;
+  }
+  .QB { background: color-mix(in srgb, var(--qb) var(--tint), transparent); color: var(--qb); }
+  .RB { background: color-mix(in srgb, var(--rb) var(--tint), transparent); color: var(--rb); }
+  .WR { background: color-mix(in srgb, var(--wr) var(--tint), transparent); color: var(--wr); }
+  .TE { background: color-mix(in srgb, var(--te) var(--tint), transparent); color: var(--te); }
+  .K  { background: color-mix(in srgb, var(--k) var(--tint), transparent); color: var(--k); }
+  .DEF{ background: color-mix(in srgb, var(--def) var(--tint), transparent); color: var(--def); }
+  .FLEX { background: color-mix(in srgb, var(--def) var(--tint-soft), transparent); color: var(--text-dim); }
+  .IR { background: color-mix(in srgb, var(--ir) var(--tint), transparent); color: var(--ir); }
+
+  td.name { font-weight: 500; }
+  td.name .pick {
+    color: var(--text-faint);
+    font-size: 12.5px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    vertical-align: 1px;
+    white-space: nowrap;
+    cursor: help;
+  }
+  .tag.held { background: color-mix(in srgb, var(--held) var(--tint), transparent); color: var(--held); }
+  .tag.miss { background: color-mix(in srgb, var(--miss) var(--tint), transparent); color: var(--miss); }
+  .tag.early { background: color-mix(in srgb, var(--early) var(--tint), transparent); color: var(--early); }
+  .tag.other { background: color-mix(in srgb, var(--other) var(--tint), transparent); color: var(--other); }
+  .tag.keep { background: var(--accent); color: var(--accent-ink); }
+
+  .section-label {
+    padding: 7px 12px 5px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    background: var(--label-bg);
+    border-top: 1px solid var(--border);
+  }
+  .empty-msg {
+    max-width: 1500px;
+    margin: 40px auto;
+    padding: 0 24px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+  .empty-msg.hidden { display: none; }
+  footer.page {
+    max-width: 1500px;
+    margin: 40px auto 0;
+    padding: 20px 24px 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-faint);
+    font-size: 12.5px;
+  }
+  .status-line { margin: 6px 0 0; color: var(--text-dim); font-size: 15px; max-width: 70ch; }
+  .status-line b { color: var(--text); }
+  .crumbs, .meta { margin: 0 0 6px; }
+  .tag.pending { background: transparent; color: var(--held); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--held) 55%, transparent); }
+  .col-head {
+    display: flex; justify-content: space-between;
+    padding: 6px 12px 4px 64px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  td.name .pname { font-weight: 500; }
+  td.name .pmeta { color: var(--text-faint); font-size: 12.5px; margin-top: 1px; }
+  td.name .pmeta .pick { font-size: inherit; }
+  td.costcol { width: 70px; text-align: right; padding-right: 14px; }
+  .cost {
+    display: inline-block; min-width: 40px; text-align: center;
+    padding: 2px 7px; border-radius: 5px;
+    font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: var(--bg-elev-2); color: var(--text); cursor: help;
+  }
+  .cost.adp { color: var(--text-dim); font-weight: 600; }
+  .cost.none { background: none; color: var(--text-faint); cursor: default; }
+  tbody.added-body tr td { opacity: .75; }
+  .added-label { color: var(--miss); }
+  @media (max-width: 600px) {
+    header.page, .legend, .grid, .controls-inner, footer.page { padding-left: 16px; padding-right: 16px; }
+    .grid { grid-template-columns: 1fr; }
+    input[type="search"] { min-width: 0; flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation">
+  <div class="sidebar-top">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark">FF</span>
+      <span class="brand-name">Fantasy Fucks</span>
+    </a>
+    <button class="icon-btn sidebar-dismiss" type="button" data-nav-close aria-label="Close navigation">&#10005;</button>
+  </div>
+  <nav class="sidebar-nav">
+    <ul class="nav-list"><li class="nav-node has-kids is-branch" data-key="./" data-open="true"><div class="nav-row"><a class="nav-link" href="../../" title="2026 Season">2026 Season</a><button class="nav-caret" type="button" aria-expanded="true" aria-label="Toggle 2026 Season"></button></div><ul class="nav-list nav-sub"><li class="nav-node is-branch"><a class="nav-link" href="./" title="2027 Keeper Eligibility" aria-current="page">2027 Keeper Eligibility</a></li><li class="nav-node"><a class="nav-link" href="../season-awards-obituaries-postseason-preview/" title="Season Awards, Obituaries &amp; Postseason Preview">Season Awards, Obituaries &amp; Postseason Preview</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-12/" title="Power Rankings (Week 12)">Power Rankings (Week 12)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-11/" title="Power Rankings (Week 11)">Power Rankings (Week 11)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-10/" title="Power Rankings (Week 10)">Power Rankings (Week 10)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-9/" title="Power Rankings (Week 9)">Power Rankings (Week 9)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-8/" title="Power Rankings &amp; Midseason Awards (Week 8)">Power Rankings &amp; Midseason Awards (Week 8)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-7/" title="Power Rankings (Week 7)">Power Rankings (Week 7)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-6/" title="Power Rankings (Week 6)">Power Rankings (Week 6)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-5/" title="Power Rankings (Week 5)">Power Rankings (Week 5)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-4/" title="Power Rankings (Week 4)">Power Rankings (Week 4)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-3/" title="Power Rankings (Week 3)">Power Rankings (Week 3)</a></li><li class="nav-node"><a class="nav-link" href="../power-rankings-week-2/" title="Power Rankings (Week 2)">Power Rankings (Week 2)</a></li><li class="nav-node"><a class="nav-link" href="../preseason-draft-grades/" title="Preseason Draft Grades">Preseason Draft Grades</a></li></ul></li><li class="nav-node"><a class="nav-link" href="../../george-pickems/" title="George Pick'ems">George Pick'ems</a></li><li class="nav-node has-kids" data-key="past-seasons/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../past-seasons/" title="Past Seasons">Past Seasons</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle Past Seasons"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../past-seasons/hall-of-champions/" title="Hall of Champions">Hall of Champions</a></li><li class="nav-node has-kids" data-key="past-seasons/2025-2026-season/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../past-seasons/2025-2026-season/" title="2025 - 2026 Season">2025 - 2026 Season</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle 2025 - 2026 Season"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/season-yearbook/" title="Season Yearbook">Season Yearbook</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/season-awards-obituaries-postseason-preview/" title="Season Awards, Obituaries &amp; Postseason Preview">Season Awards, Obituaries &amp; Postseason Preview</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-13/" title="Power Rankings (Week 13)">Power Rankings (Week 13)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-11/" title="Power Rankings (Week 11)">Power Rankings (Week 11)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-10/" title="Power Rankings (Week 10)">Power Rankings (Week 10)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-9/" title="Power Rankings (Week 9)">Power Rankings (Week 9)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-8/" title="Power Rankings (Week 8)">Power Rankings (Week 8)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-7/" title="Power Rankings (Week 7)">Power Rankings (Week 7)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-5/" title="Power Rankings (Week 5)">Power Rankings (Week 5)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-6/" title="Power Rankings (Week 6)">Power Rankings (Week 6)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-4/" title="Power Rankings (Week 4)">Power Rankings (Week 4)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-3/" title="Power Rankings (Week 3)">Power Rankings (Week 3)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-2/" title="Power Rankings (Week 2)">Power Rankings (Week 2)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2025-2026-season/power-rankings-week-1/" title="Power Rankings (Week 1)">Power Rankings (Week 1)</a></li></ul></li><li class="nav-node has-kids" data-key="past-seasons/2024-2025-season/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../past-seasons/2024-2025-season/" title="2024 - 2025 Season">2024 - 2025 Season</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle 2024 - 2025 Season"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/season-yearbook/" title="Season Yearbook">Season Yearbook</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/postseason-week-3-of-4/" title="Postseason Week 3 of 4">Postseason Week 3 of 4</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/postseason-week-2-of-4/" title="Postseason Week 2 of 4">Postseason Week 2 of 4</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/season-awards-obituaries-postseason-preview/" title="Season Awards, Obituaries &amp; Postseason Preview">Season Awards, Obituaries &amp; Postseason Preview</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-13/" title="Power Rankings (Week 13)">Power Rankings (Week 13)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-12/" title="Power Rankings (Week 12)">Power Rankings (Week 12)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-11/" title="Power Rankings (Week 11)">Power Rankings (Week 11)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-10/" title="Power Rankings (Week 10)">Power Rankings (Week 10)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-9/" title="Power Rankings (Week 9)">Power Rankings (Week 9)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-8/" title="Power Rankings (Week 8)">Power Rankings (Week 8)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-7/" title="Power Rankings (Week 7)">Power Rankings (Week 7)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-6/" title="Power Rankings (Week 6)">Power Rankings (Week 6)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-5/" title="Power Rankings (Week 5)">Power Rankings (Week 5)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-4/" title="Power Rankings (Week 4)">Power Rankings (Week 4)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-3/" title="Power Rankings (Week 3)">Power Rankings (Week 3)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-2/" title="Power Rankings (Week 2)">Power Rankings (Week 2)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2024-2025-season/power-rankings-week-1/" title="Power Rankings (Week 1)">Power Rankings (Week 1)</a></li></ul></li><li class="nav-node has-kids" data-key="past-seasons/2023-2024-season/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../past-seasons/2023-2024-season/" title="2023 - 2024 Season">2023 - 2024 Season</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle 2023 - 2024 Season"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/season-yearbook/" title="Season Yearbook">Season Yearbook</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/postseason-preview-regular-season-awards/" title="Postseason Preview &amp; Regular Season Awards">Postseason Preview &amp; Regular Season Awards</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-13-2/" title="Power Rankings (Week 13)">Power Rankings (Week 13)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-12-2/" title="Power Rankings (Week 12)">Power Rankings (Week 12)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-10-2/" title="Power Rankings (Week 10)">Power Rankings (Week 10)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-9-2/" title="Power Rankings (Week 9)">Power Rankings (Week 9)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-8-2/" title="Power Rankings (Week 8)">Power Rankings (Week 8)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-7-2/" title="Power Rankings (Week 7)">Power Rankings (Week 7)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-6-2/" title="Power Rankings (Week 6)">Power Rankings (Week 6)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-5-2/" title="Power Rankings (Week 5)">Power Rankings (Week 5)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-4-2/" title="Power Rankings (Week 4)">Power Rankings (Week 4)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-3-2/" title="Power Rankings (Week 3)">Power Rankings (Week 3)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-2-2/" title="Power Rankings (Week 2)">Power Rankings (Week 2)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2023-2024-season/power-rankings-week-1-2/" title="Power Rankings (Week 1)">Power Rankings (Week 1)</a></li></ul></li><li class="nav-node has-kids" data-key="past-seasons/2022-2023-season/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../past-seasons/2022-2023-season/" title="2022 - 2023 Season">2022 - 2023 Season</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle 2022 - 2023 Season"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/season-yearbook/" title="Season Yearbook">Season Yearbook</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/championship-preview/" title="Championship Preview">Championship Preview</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-14/" title="Power Rankings (Week 14)">Power Rankings (Week 14)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-13-3/" title="Power Rankings (Week 13)">Power Rankings (Week 13)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-12-3/" title="Power Rankings (Week 12)">Power Rankings (Week 12)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-11-2/" title="Power Rankings (Week 11)">Power Rankings (Week 11)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-10-3/" title="Power Rankings (Week 10)">Power Rankings (Week 10)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-9-3/" title="Power Rankings (Week 9)">Power Rankings (Week 9)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-8-3/" title="Power Rankings (Week 8)">Power Rankings (Week 8)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-7-3/" title="Power Rankings (Week 7)">Power Rankings (Week 7)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-6-3/" title="Power Rankings (Week 6)">Power Rankings (Week 6)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-5-3/" title="Power Rankings (Week 5)">Power Rankings (Week 5)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-4-3/" title="Power Rankings (Week 4)">Power Rankings (Week 4)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-3-3/" title="Power Rankings (Week 3)">Power Rankings (Week 3)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-2-3/" title="Power Rankings (Week 2)">Power Rankings (Week 2)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/power-rankings-week-1-3/" title="Power Rankings (Week 1)">Power Rankings (Week 1)</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/preseason/" title="Preseason">Preseason</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2022-2023-season/slutler-interview/" title="Slutler Interview">Slutler Interview</a></li></ul></li><li class="nav-node has-kids" data-key="past-seasons/2021-2022-season/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../past-seasons/2021-2022-season/" title="2021 - 2022 Season">2021 - 2022 Season</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle 2021 - 2022 Season"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../past-seasons/2021-2022-season/season-yearbook/" title="Season Yearbook">Season Yearbook</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2021-2022-season/mid-season-awards-week-eight-power-rankings-happy-halloween/" title="Mid-Season Awards + Week Eight Power Rankings + Happy Halloween">Mid-Season Awards + Week Eight Power Rankings + Happy Halloween</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2021-2022-season/week-10-power-rankings/" title="Week 10 Power Rankings">Week 10 Power Rankings</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2021-2022-season/week-11-power-rankings/" title="Week 11 Power Rankings">Week 11 Power Rankings</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2021-2022-season/week-12-power-rankings/" title="Week 12 Power Rankings">Week 12 Power Rankings</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2021-2022-season/week-13-power-rankings/" title="Week 13 Power Rankings">Week 13 Power Rankings</a></li><li class="nav-node"><a class="nav-link" href="../../past-seasons/2021-2022-season/preseason-week-7-power-rankings/" title="Preseason -&gt; Week 7 Power Rankings">Preseason -&gt; Week 7 Power Rankings</a></li></ul></li><li class="nav-node has-kids" data-key="past-seasons/2020-2021-season/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../past-seasons/2020-2021-season/" title="2020 - 2021 Season">2020 - 2021 Season</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle 2020 - 2021 Season"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../past-seasons/2020-2021-season/season-yearbook/" title="Season Yearbook">Season Yearbook</a></li></ul></li><li class="nav-node has-kids" data-key="past-seasons/2019-2020-season/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../past-seasons/2019-2020-season/" title="2019 - 2020 Season">2019 - 2020 Season</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle 2019 - 2020 Season"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../past-seasons/2019-2020-season/season-yearbook/" title="Season Yearbook">Season Yearbook</a></li></ul></li><li class="nav-node has-kids" data-key="past-seasons/2018-2019-season/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../past-seasons/2018-2019-season/" title="2018 - 2019 Season">2018 - 2019 Season</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle 2018 - 2019 Season"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../past-seasons/2018-2019-season/season-yearbook/" title="Season Yearbook">Season Yearbook</a></li></ul></li></ul></li><li class="nav-node has-kids" data-key="rules/" data-open="false"><div class="nav-row"><a class="nav-link" href="../../rules/" title="Rules">Rules</a><button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle Rules"></button></div><ul class="nav-list nav-sub"><li class="nav-node"><a class="nav-link" href="../../2026-draft/" title="2026 Draft and Keeper Info">2026 Draft and Keeper Info</a></li><li class="nav-node"><a class="nav-link" href="../../2026-keepers/" title="2026 Keepers">2026 Keepers</a></li></ul></li></ul>
+  </nav>
+  <div class="sidebar-bottom">
+    <button class="theme-btn" type="button" data-theme-toggle>&#9790; Dark mode</button>
+  </div>
+</aside>
+<div class="content">
+  <header class="topbar">
+    <button class="icon-btn" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="true" aria-label="Toggle navigation">&#9776;</button>
+    <span class="topbar-title">2027 Keeper Eligibility</span>
+  </header>
+<header class="page" id="main">
+  <p class="crumbs"><a href="../../">2026 Season</a> / 2027 Keeper Eligibility</p>
+  <h1 id="title">2027 Keeper Eligibility</h1>
+  <p class="meta">Updated 2026-12-14</p>
+  <p class="status-line" id="statusLine"></p>
+
+  <details class="rules">
+    <summary>League keeper rules</summary>
+    <div class="rules-body">
+      <div class="rule">
+        <h2>Eligibility</h2>
+        <p>
+          To keep a player next year, they have to be on your roster at the end of the regular season
+          (Week 13) and at the end of the postseason (Week 17).
+        </p>
+        <p>Keep any undrafted player, or any player drafted in the third round or later.</p>
+        <p>This includes trade and FA adds: the keeper tag travels with the player.</p>
+      </div>
+
+      <div class="rule">
+        <h2>Keeper price</h2>
+        <p>
+          If the player was drafted, they take the round they were drafted in, then subtract one round
+          for their keeper price.
+        </p>
+        <p class="ex"><b>Ex.</b> a 6th round pick costs a 5th rounder, 4th costs a 3rd.</p>
+      </div>
+
+      <div class="rule">
+        <h2>Repeat keepers</h2>
+        <p>
+          If you choose to repeat keep, you'll pay in triplicate for your picks (not $ buy-in). This
+          ensures a player can't be kept super long-term, in most cases two years maximum unless you
+          scored a HoF talent in the late-late rounds and kept them for three years.
+        </p>
+        <div class="ex">
+          <b>Multiple-year keeper example</b>
+          <ul>
+            <li><span>First year</span> Keeper's round drafted, minus 1 = 1 round penalty</li>
+            <li><span>Second year</span> 1 &times; 3 = 3 round penalty</li>
+            <li><span>Third year</span> Last year's penalty times 3 = 3 &times; 3 = 9 round penalty</li>
+            <li><span>Fourth year</span> Cannot be re-kept, as penalty would be &minus;27 rounds</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rule">
+        <h2>Undrafted players</h2>
+        <p>
+          If you want to keep a player that was undrafted, you can keep them at the cost of their ADP
+          round plus two rounds, based on their Sleeper ADP. The ADP will be locked in one week before
+          the draft. This will also "set" the player's original drafted position.
+        </p>
+        <p class="ex">
+          <b>Ex.</b> Chase Claypool is projected in the 8th round in the ADP. He can be kept as a 10th
+          rounder, as if you drafted him in the 11th the previous year. Next year, he would be an 8th
+          rounder.
+        </p>
+      </div>
+    </div>
+  </details>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <input type="search" id="search" placeholder="Search player or team" autocomplete="off" aria-label="Search player or team">
+    <div class="chips" id="posChips"></div>
+    <button class="chip" type="button" id="keeperOnly" aria-pressed="false">Keepable only</button>
+    <div class="spacer"></div>
+    <span class="count" id="count"></span>
+  </div>
+</div>
+
+<section class="legend" id="legend"></section>
+
+<div class="grid" id="grid"></div>
+<div class="empty-msg hidden" id="emptyMsg">No players match your filters.</div>
+
+<footer class="page" id="foot"></footer>
+</div>
+</div>
+<div class="scrim"></div>
+<script src="../../site.js"></script>
+<script>
+const DATA = {"season":2026,"next":2027,"reg":13,"post":17,"final":false,"through":"2026-12-14","teams":[{"rid":3,"owner":"Tony","team":"Cee Deez Nuts","avatar":"https://sleepercdn.com/avatars/thumbs/3c7def417a4613d104ae66403af0e0e7","record":"9–4","players":[{"id":"3163","name":"Jared Goff","pos":"QB","nfl":"DET","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"QB","status":"pending"},{"id":"6790","name":"D'Andre Swift","pos":"RB","nfl":"CHI","draft":"5.09","by":null,"kept":0,"cost":4,"why":"Drafted in round 5, so the keeper price is a 4th.","section":"start","slot":"RB","status":"pending"},{"id":"12495","name":"Ollie Gordon II","pos":"RB","nfl":"MIA","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"RB","status":"pending"},{"id":"6786","name":"CeeDee Lamb","pos":"WR","nfl":"DAL","draft":"1.09","by":null,"kept":0,"cost":null,"why":"Drafted in round 1. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"WR","status":"no"},{"id":"12501","name":"Matthew Golden","pos":"WR","nfl":"GB","draft":"12.02","by":null,"kept":0,"cost":11,"why":"Drafted in round 12, so the keeper price is a 11th.","section":"start","slot":"WR","status":"pending"},{"id":"8131","name":"Isaiah Likely","pos":"TE","nfl":"NYG","draft":"13.09","by":null,"kept":0,"cost":12,"why":"Drafted in round 13, so the keeper price is a 12th.","section":"start","slot":"TE","status":"pending"},{"id":"2216","name":"Mike Evans","pos":"WR","nfl":"SF","draft":"6.02","by":null,"kept":0,"cost":5,"why":"Drafted in round 6, so the keeper price is a 5th.","section":"start","slot":"FLEX","status":"pending"},{"id":"3451","name":"Ka'imi Fairbairn","pos":"K","nfl":"HOU","draft":"14.02","by":null,"kept":0,"cost":13,"why":"Drafted in round 14, so the keeper price is a 13th.","section":"start","slot":"K","status":"pending"},{"id":"GB","name":"GB D/ST","pos":"DEF","nfl":"GB","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"DEF","status":"pending","gone":true},{"id":"12527","name":"Ashton Jeanty","pos":"RB","nfl":"LV","draft":"2.02","by":null,"kept":0,"cost":null,"why":"Drafted in round 2. Only 3rd-round-or-later picks can be kept.","section":"bench","slot":"BN","status":"no"},{"id":"5850","name":"Josh Jacobs","pos":"RB","nfl":"GB","draft":"3.09","by":null,"kept":0,"cost":2,"why":"Drafted in round 3, so the keeper price is a 2nd.","section":"bench","slot":"BN","status":"pending"},{"id":"11729","name":"Sione Vaki","pos":"RB","nfl":"DET","draft":null,"by":null,"kept":0,"cost":null,"why":"Not on this roster at the end of Week 13. Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"added","status":"no"},{"id":"12526","name":"Tetairoa McMillan","pos":"WR","nfl":"CAR","draft":"4.02","by":null,"kept":0,"cost":3,"why":"Drafted in round 4, so the keeper price is a 3rd.","section":"bench","slot":"BN","status":"pending"},{"id":"12518","name":"Tyler Warren","pos":"TE","nfl":"IND","draft":"7.09","by":null,"kept":1,"cost":5,"why":"Kept 1x already (counts as a round 8 pick). A 2nd-year keep costs 8 − 3 = 5th round.","section":"bench","slot":"BN","status":"pending"},{"id":"CIN","name":"CIN D/ST","pos":"DEF","nfl":"CIN","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending","gone":true},{"id":"CLE","name":"CLE D/ST","pos":"DEF","nfl":"CLE","draft":null,"by":null,"kept":0,"cost":null,"why":"Not on this roster at the end of Week 13. Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"added","status":"no"}]},{"rid":9,"owner":"PJ","team":"The Questionables","avatar":"https://sleepercdn.com/uploads/51f3a2a0249929ee75201e9a7372e882.jpg","record":"9–4","players":[{"id":"3294","name":"Dak Prescott","pos":"QB","nfl":"DAL","draft":"11.03","by":"Pangy","kept":0,"cost":10,"why":"Drafted in round 11, so the keeper price is a 10th.","section":"start","slot":"QB","status":"pending"},{"id":"4034","name":"Christian McCaffrey","pos":"RB","nfl":"SF","draft":"1.06","by":null,"kept":0,"cost":null,"why":"Drafted in round 1. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"RB","status":"no"},{"id":"8138","name":"James Cook III","pos":"RB","nfl":"BUF","draft":"2.05","by":null,"kept":1,"cost":null,"why":"Kept 1x already (counts as a round 3 pick). A 2nd-year keep costs 3 − 3: below the 1st round, so no more keeps.","section":"start","slot":"RB","status":"no"},{"id":"11632","name":"Malik Nabers","pos":"WR","nfl":"NYG","draft":"3.06","by":null,"kept":0,"cost":2,"why":"Drafted in round 3, so the keeper price is a 2nd.","section":"start","slot":"WR","status":"pending"},{"id":"13346","name":"Denzel Boston","pos":"WR","nfl":"CLE","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"WR","status":"pending"},{"id":"5844","name":"T.J. Hockenson","pos":"TE","nfl":"MIN","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"TE","status":"pending"},{"id":"7543","name":"Travis Etienne Jr.","pos":"RB","nfl":"NO","draft":"5.06","by":null,"kept":0,"cost":4,"why":"Drafted in round 5, so the keeper price is a 4th.","section":"start","slot":"FLEX","status":"pending"},{"id":"11792","name":"Will Reichard","pos":"K","nfl":"MIN","draft":"14.09","by":"Neil","kept":0,"cost":13,"why":"Drafted in round 14, so the keeper price is a 13th.","section":"start","slot":"K","status":"pending"},{"id":"DEN","name":"DEN D/ST","pos":"DEF","nfl":"DEN","draft":"13.08","by":"Andy","kept":0,"cost":12,"why":"Drafted in round 13, so the keeper price is a 12th.","section":"start","slot":"DEF","status":"pending"},{"id":"13269","name":"Fernando Mendoza","pos":"QB","nfl":"LV","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"13337","name":"Emmett Johnson","pos":"RB","nfl":"KC","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"8146","name":"Garrett Wilson","pos":"WR","nfl":"NYJ","draft":"4.05","by":null,"kept":0,"cost":3,"why":"Drafted in round 4, so the keeper price is a 3rd.","section":"bench","slot":"BN","status":"pending"},{"id":"13417","name":"De'Zhaun Stribling","pos":"WR","nfl":"SF","draft":"10.05","by":null,"kept":0,"cost":9,"why":"Drafted in round 10, so the keeper price is a 9th.","section":"bench","slot":"BN","status":"pending"},{"id":"5872","name":"Deebo Samuel Sr.","pos":"WR","nfl":"SF","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"9484","name":"Tucker Kraft","pos":"TE","nfl":"GB","draft":"6.05","by":null,"kept":0,"cost":5,"why":"Drafted in round 6, so the keeper price is a 5th.","section":"bench","slot":"BN","status":"pending"}]},{"rid":5,"owner":"Kris","team":"Spitters not Quiters","avatar":"https://sleepercdn.com/uploads/61cef842bd16811f10a4ab604867ed4d.jpg","record":"8–5","players":[{"id":"4046","name":"Patrick Mahomes","pos":"QB","nfl":"KC","draft":"11.06","by":"PJ","kept":0,"cost":10,"why":"Drafted in round 11, so the keeper price is a 10th.","section":"start","slot":"QB","status":"pending"},{"id":"8408","name":"Jordan Mason","pos":"RB","nfl":"MIN","draft":"11.05","by":"CJ","kept":0,"cost":10,"why":"Drafted in round 11, so the keeper price is a 10th.","section":"start","slot":"RB","status":"pending"},{"id":"9221","name":"Jahmyr Gibbs","pos":"RB","nfl":"DET","draft":"1.01","by":null,"kept":0,"cost":null,"why":"Drafted in round 1. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"RB","status":"no"},{"id":"9488","name":"Jaxon Smith-Njigba","pos":"WR","nfl":"SEA","draft":"2.10","by":null,"kept":1,"cost":null,"why":"Kept 1x already (counts as a round 3 pick). A 2nd-year keep costs 3 − 3: below the 1st round, so no more keeps.","section":"start","slot":"WR","status":"no"},{"id":"7569","name":"Nico Collins","pos":"WR","nfl":"HOU","draft":"3.01","by":null,"kept":0,"cost":2,"why":"Drafted in round 3, so the keeper price is a 2nd.","section":"start","slot":"WR","status":"pending"},{"id":"10859","name":"Sam LaPorta","pos":"TE","nfl":"DET","draft":"6.10","by":null,"kept":0,"cost":5,"why":"Drafted in round 6, so the keeper price is a 5th.","section":"start","slot":"TE","status":"pending"},{"id":"5947","name":"Jakobi Meyers","pos":"WR","nfl":"JAX","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"FLEX","status":"pending"},{"id":"11539","name":"Jake Bates","pos":"K","nfl":"DET","draft":"12.10","by":null,"kept":0,"cost":11,"why":"Drafted in round 12, so the keeper price is a 11th.","section":"start","slot":"K","status":"pending"},{"id":"SEA","name":"SEA D/ST","pos":"DEF","nfl":"SEA","draft":"8.10","by":null,"kept":0,"cost":7,"why":"Drafted in round 8, so the keeper price is a 7th.","section":"start","slot":"DEF","status":"pending"},{"id":"421","name":"Matthew Stafford","pos":"QB","nfl":"LAR","draft":"13.05","by":"CJ","kept":0,"cost":12,"why":"Drafted in round 13, so the keeper price is a 12th.","section":"bench","slot":"BN","status":"pending"},{"id":"12489","name":"RJ Harvey","pos":"RB","nfl":"DEN","draft":"9.01","by":null,"kept":0,"cost":8,"why":"Drafted in round 9, so the keeper price is a 8th.","section":"bench","slot":"BN","status":"pending"},{"id":"12534","name":"Kyle Monangai","pos":"RB","nfl":"CHI","draft":"11.01","by":null,"kept":0,"cost":10,"why":"Drafted in round 11, so the keeper price is a 10th.","section":"bench","slot":"BN","status":"pending"},{"id":"11435","name":"Emanuel Wilson","pos":"RB","nfl":"SEA","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending","gone":true},{"id":"13276","name":"Omar Cooper Jr.","pos":"WR","nfl":"NYJ","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"CHI","name":"CHI D/ST","pos":"DEF","nfl":"CHI","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"}]},{"rid":6,"owner":"CJ","team":"K9 Unit 🍆","avatar":"https://sleepercdn.com/uploads/8664d28759bec0c605ea476c9d60d71c.jpg","record":"8–5","players":[{"id":"11566","name":"Jayden Daniels","pos":"QB","nfl":"WAS","draft":"9.02","by":"Neil","kept":0,"cost":8,"why":"Drafted in round 9, so the keeper price is a 8th.","section":"start","slot":"QB","status":"pending"},{"id":"9753","name":"Zach Charbonnet","pos":"RB","nfl":"SEA","draft":"14.06","by":null,"kept":0,"cost":13,"why":"Drafted in round 14, so the keeper price is a 13th.","section":"start","slot":"RB","status":"pending"},{"id":"8151","name":"Kenneth Walker III","pos":"RB","nfl":"KC","draft":"2.06","by":null,"kept":0,"cost":null,"why":"Drafted in round 2. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"RB","status":"no"},{"id":"7547","name":"Amon-Ra St. Brown","pos":"WR","nfl":"DET","draft":"1.05","by":null,"kept":0,"cost":null,"why":"Drafted in round 1. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"WR","status":"no"},{"id":"8144","name":"Chris Olave","pos":"WR","nfl":"NO","draft":"6.06","by":null,"kept":1,"cost":4,"why":"Kept 1x already (counts as a round 7 pick). A 2nd-year keep costs 7 − 3 = 4th round.","section":"start","slot":"WR","status":"pending"},{"id":"8130","name":"Trey McBride","pos":"TE","nfl":"ARI","draft":"3.05","by":null,"kept":0,"cost":2,"why":"Drafted in round 3, so the keeper price is a 2nd.","section":"start","slot":"TE","status":"pending"},{"id":"4199","name":"Aaron Jones Sr.","pos":"RB","nfl":"MIN","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"FLEX","status":"pending"},{"id":"7042","name":"Tyler Bass","pos":"K","nfl":"BUF","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"K","status":"pending"},{"id":"PHI","name":"PHI D/ST","pos":"DEF","nfl":"PHI","draft":"11.07","by":"Jake","kept":0,"cost":10,"why":"Drafted in round 11, so the keeper price is a 10th.","section":"start","slot":"DEF","status":"pending"},{"id":"11557","name":"Joe Milton","pos":"QB","nfl":"PHI","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending","gone":true},{"id":"1166","name":"Kirk Cousins","pos":"QB","nfl":"MIN","draft":null,"by":null,"kept":0,"cost":null,"why":"Not on this roster at the end of Week 13. Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"added","status":"no"},{"id":"5892","name":"David Montgomery","pos":"RB","nfl":"HOU","draft":"4.06","by":null,"kept":0,"cost":3,"why":"Drafted in round 4, so the keeper price is a 3rd.","section":"bench","slot":"BN","status":"pending","gone":true},{"id":"10219","name":"Chris Rodriguez Jr.","pos":"RB","nfl":"JAX","draft":"12.05","by":"PJ","kept":0,"cost":11,"why":"Drafted in round 12, so the keeper price is a 11th.","section":"bench","slot":"BN","status":"pending","gone":true},{"id":"11576","name":"Braelon Allen","pos":"RB","nfl":"NYJ","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"5995","name":"Justice Hill","pos":"RB","nfl":"BAL","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"12474","name":"Woody Marks","pos":"RB","nfl":"HOU","draft":null,"by":null,"kept":0,"cost":null,"why":"Not on this roster at the end of Week 13. Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"added","status":"no"},{"id":"5012","name":"Mark Andrews","pos":"TE","nfl":"BAL","draft":"14.10","by":"Kris","kept":0,"cost":13,"why":"Not on this roster at the end of Week 13. Drafted in round 14, so the keeper price is a 13th.","section":"added","status":"no"}]},{"rid":10,"owner":"Pangy","team":"Tee & Jamar’s Phat Hogz","avatar":"https://sleepercdn.com/avatars/thumbs/82aec8e811b839b8ec25d7b458afd57b","record":"6–7","players":[{"id":"6770","name":"Joe Burrow","pos":"QB","nfl":"CIN","draft":"6.08","by":null,"kept":0,"cost":5,"why":"Drafted in round 6, so the keeper price is a 5th.","section":"start","slot":"QB","status":"pending"},{"id":"8228","name":"Jaylen Warren","pos":"RB","nfl":"PIT","draft":"7.03","by":null,"kept":0,"cost":6,"why":"Drafted in round 7, so the keeper price is a 6th.","section":"start","slot":"RB","status":"pending"},{"id":"5967","name":"Tony Pollard","pos":"RB","nfl":"TEN","draft":"8.01","by":"Joel","kept":0,"cost":7,"why":"Drafted in round 8, so the keeper price is a 7th.","section":"start","slot":"RB","status":"pending"},{"id":"7564","name":"Ja'Marr Chase","pos":"WR","nfl":"CIN","draft":"1.03","by":null,"kept":0,"cost":null,"why":"Drafted in round 1. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"WR","status":"no"},{"id":"12519","name":"Luther Burden III","pos":"WR","nfl":"CHI","draft":"8.08","by":null,"kept":1,"cost":6,"why":"Kept 1x already (counts as a round 9 pick). A 2nd-year keep costs 9 − 3 = 6th round.","section":"start","slot":"WR","status":"pending"},{"id":"12506","name":"Harold Fannin Jr.","pos":"TE","nfl":"CLE","draft":"9.08","by":"Andy","kept":0,"cost":8,"why":"Drafted in round 9, so the keeper price is a 8th.","section":"start","slot":"TE","status":"pending"},{"id":"8132","name":"Tyler Allgeier","pos":"RB","nfl":"ARI","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"FLEX","status":"pending"},{"id":"11533","name":"Brandon Aubrey","pos":"K","nfl":"DAL","draft":"9.03","by":null,"kept":0,"cost":8,"why":"Drafted in round 9, so the keeper price is a 8th.","section":"start","slot":"K","status":"pending","gone":true},{"id":"MIN","name":"MIN D/ST","pos":"DEF","nfl":"MIN","draft":"14.08","by":null,"kept":0,"cost":13,"why":"Drafted in round 14, so the keeper price is a 13th.","section":"start","slot":"DEF","status":"pending"},{"id":"13287","name":"Jeremiyah Love","pos":"RB","nfl":"ARI","draft":"2.08","by":null,"kept":0,"cost":null,"why":"Drafted in round 2. Only 3rd-round-or-later picks can be kept.","section":"bench","slot":"BN","status":"no"},{"id":"10229","name":"Rashee Rice","pos":"WR","nfl":"KC","draft":"3.03","by":null,"kept":0,"cost":2,"why":"Drafted in round 3, so the keeper price is a 2nd.","section":"bench","slot":"BN","status":"pending"},{"id":"6801","name":"Tee Higgins","pos":"WR","nfl":"CIN","draft":"4.08","by":null,"kept":0,"cost":3,"why":"Drafted in round 4, so the keeper price is a 3rd.","section":"bench","slot":"BN","status":"pending"},{"id":"13281","name":"Jordyn Tyson","pos":"WR","nfl":"NO","draft":"10.08","by":null,"kept":0,"cost":9,"why":"Drafted in round 10, so the keeper price is a 9th.","section":"bench","slot":"BN","status":"pending"},{"id":"12492","name":"Pat Bryant","pos":"WR","nfl":"DEN","draft":null,"by":null,"kept":0,"cost":null,"why":"Not on this roster at the end of Week 13. Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"added","status":"no"},{"id":"12517","name":"Colston Loveland","pos":"TE","nfl":"CHI","draft":"5.03","by":null,"kept":0,"cost":4,"why":"Drafted in round 5, so the keeper price is a 4th.","section":"bench","slot":"BN","status":"pending"},{"id":"6083","name":"Matt Gay","pos":"K","nfl":"LV","draft":null,"by":null,"kept":0,"cost":null,"why":"Not on this roster at the end of Week 13. Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"added","status":"no"}]},{"rid":4,"owner":"Seif","team":"Dont PUKA da BEAR","avatar":"https://sleepercdn.com/uploads/c120d2119ad58784fb4cc0234116a649.jpg","record":"6–7","players":[{"id":"9758","name":"C.J. Stroud","pos":"QB","nfl":"HOU","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"QB","status":"pending"},{"id":"8150","name":"Kyren Williams","pos":"RB","nfl":"LAR","draft":"3.04","by":null,"kept":0,"cost":2,"why":"Drafted in round 3, so the keeper price is a 2nd.","section":"start","slot":"RB","status":"pending"},{"id":"9224","name":"Chase Brown","pos":"RB","nfl":"CIN","draft":"1.10","by":"Joel","kept":0,"cost":null,"why":"Drafted in round 1. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"RB","status":"no"},{"id":"11635","name":"Ladd McConkey","pos":"WR","nfl":"LAC","draft":"4.01","by":"Joel","kept":0,"cost":3,"why":"Drafted in round 4, so the keeper price is a 3rd.","section":"start","slot":"WR","status":"pending"},{"id":"8167","name":"Christian Watson","pos":"WR","nfl":"GB","draft":"7.04","by":null,"kept":0,"cost":6,"why":"Drafted in round 7, so the keeper price is a 6th.","section":"start","slot":"WR","status":"pending"},{"id":"4217","name":"George Kittle","pos":"TE","nfl":"SF","draft":"11.08","by":"Andy","kept":0,"cost":10,"why":"Drafted in round 11, so the keeper price is a 10th.","section":"start","slot":"TE","status":"pending"},{"id":"12512","name":"Quinshon Judkins","pos":"RB","nfl":"CLE","draft":"5.04","by":null,"kept":0,"cost":4,"why":"Drafted in round 5, so the keeper price is a 4th.","section":"start","slot":"FLEX","status":"pending"},{"id":"1433","name":"Brandon McManus","pos":"K","nfl":"LAR","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"K","status":"pending","gone":true},{"id":"SF","name":"SF D/ST","pos":"DEF","nfl":"SF","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"DEF","status":"pending"},{"id":"11560","name":"Caleb Williams","pos":"QB","nfl":"CHI","draft":"9.04","by":null,"kept":0,"cost":8,"why":"Drafted in round 9, so the keeper price is a 8th.","section":"bench","slot":"BN","status":"pending"},{"id":"7021","name":"Rico Dowdle","pos":"RB","nfl":"PIT","draft":"9.10","by":"Joel","kept":0,"cost":8,"why":"Drafted in round 9, so the keeper price is a 8th.","section":"bench","slot":"BN","status":"pending"},{"id":"9997","name":"Zay Flowers","pos":"WR","nfl":"BAL","draft":"4.07","by":null,"kept":0,"cost":3,"why":"Drafted in round 4, so the keeper price is a 3rd.","section":"bench","slot":"BN","status":"pending"},{"id":"11625","name":"Adonai Mitchell","pos":"WR","nfl":"NYJ","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"11604","name":"Brock Bowers","pos":"TE","nfl":"LV","draft":"8.07","by":null,"kept":2,"cost":2,"why":"Kept 2x already (counts as a round 11 pick). A 3rd-year keep costs 11 − 9 = 2nd round.","section":"bench","slot":"BN","status":"pending"},{"id":"12185","name":"Spencer Shrader","pos":"K","nfl":"IND","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"}]},{"rid":8,"owner":"Andy","team":"U Sown Loik Ya Frm LONDON","avatar":"https://sleepercdn.com/uploads/cf93e515a951fea7813bde2e4fa1b3b6.jpg","record":"6–7","players":[{"id":"6804","name":"Jordan Love","pos":"QB","nfl":"GB","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"QB","status":"pending"},{"id":"7594","name":"Chuba Hubbard","pos":"RB","nfl":"CAR","draft":"10.03","by":null,"kept":0,"cost":9,"why":"Drafted in round 10, so the keeper price is a 9th.","section":"start","slot":"RB","status":"pending"},{"id":"8112","name":"Drake London","pos":"WR","nfl":"ATL","draft":"3.08","by":null,"kept":0,"cost":2,"why":"Drafted in round 3, so the keeper price is a 2nd.","section":"start","slot":"WR","status":"pending"},{"id":"6794","name":"Justin Jefferson","pos":"WR","nfl":"MIN","draft":"2.03","by":null,"kept":0,"cost":null,"why":"Drafted in round 2. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"WR","status":"no"},{"id":"1466","name":"Travis Kelce","pos":"TE","nfl":"KC","draft":"13.03","by":"Pangy","kept":0,"cost":12,"why":"Drafted in round 13, so the keeper price is a 12th.","section":"start","slot":"TE","status":"pending"},{"id":"5846","name":"DK Metcalf","pos":"WR","nfl":"PIT","draft":"7.08","by":null,"kept":0,"cost":6,"why":"Drafted in round 7, so the keeper price is a 6th.","section":"start","slot":"FLEX","status":"pending"},{"id":"6650","name":"Chase McLaughlin","pos":"K","nfl":"TB","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"K","status":"pending"},{"id":"DET","name":"DET D/ST","pos":"DEF","nfl":"DET","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"DEF","status":"pending"},{"id":"9228","name":"Bryce Young","pos":"QB","nfl":"CAR","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"6813","name":"Jonathan Taylor","pos":"RB","nfl":"IND","draft":"1.08","by":null,"kept":0,"cost":null,"why":"Drafted in round 1. Only 3rd-round-or-later picks can be kept.","section":"bench","slot":"BN","status":"no"},{"id":"8155","name":"Breece Hall","pos":"RB","nfl":"NYJ","draft":"4.03","by":null,"kept":0,"cost":3,"why":"Drafted in round 4, so the keeper price is a 3rd.","section":"bench","slot":"BN","status":"pending"},{"id":"12490","name":"Bhayshul Tuten","pos":"RB","nfl":"JAX","draft":"6.03","by":null,"kept":0,"cost":5,"why":"Drafted in round 6, so the keeper price is a 5th.","section":"bench","slot":"BN","status":"pending"},{"id":"12481","name":"Cam Skattebo","pos":"RB","nfl":"NYG","draft":"8.03","by":null,"kept":1,"cost":6,"why":"Kept 1x already (counts as a round 9 pick). A 2nd-year keep costs 9 − 3 = 6th round.","section":"bench","slot":"BN","status":"pending"},{"id":"8194","name":"Jashaun Corbin","pos":"RB","nfl":"DAL","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending","gone":true},{"id":"9480","name":"Brenton Strange","pos":"TE","nfl":"JAX","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"}]},{"rid":7,"owner":"Neil","team":"JA17’s Hand Me Down Hog","avatar":"https://sleepercdn.com/uploads/45e485c622be0141e161b8f23b55fe1b","record":"6–7","players":[{"id":"4984","name":"Josh Allen","pos":"QB","nfl":"BUF","draft":"2.09","by":null,"kept":0,"cost":null,"why":"Drafted in round 2. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"QB","status":"no"},{"id":"13345","name":"Jonah Coleman","pos":"RB","nfl":"DEN","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"RB","status":"pending"},{"id":"9509","name":"Bijan Robinson","pos":"RB","nfl":"ATL","draft":"1.02","by":null,"kept":0,"cost":null,"why":"Drafted in round 1. Only 3rd-round-or-later picks can be kept.","section":"start","slot":"RB","status":"no"},{"id":"11620","name":"Rome Odunze","pos":"WR","nfl":"CHI","draft":"6.09","by":null,"kept":0,"cost":5,"why":"Drafted in round 6, so the keeper price is a 5th.","section":"start","slot":"WR","status":"pending"},{"id":"4983","name":"DJ Moore","pos":"WR","nfl":"BUF","draft":"5.02","by":null,"kept":0,"cost":4,"why":"Drafted in round 5, so the keeper price is a 4th.","section":"start","slot":"WR","status":"pending"},{"id":"8210","name":"Chig Okonkwo","pos":"TE","nfl":"WAS","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"TE","status":"pending"},{"id":"7611","name":"Rhamondre Stevenson","pos":"RB","nfl":"NE","draft":"7.02","by":null,"kept":0,"cost":6,"why":"Drafted in round 7, so the keeper price is a 6th.","section":"start","slot":"FLEX","status":"pending"},{"id":"12961","name":"Ryan Fitzgerald","pos":"K","nfl":"CAR","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"K","status":"pending"},{"id":"JAX","name":"JAX D/ST","pos":"DEF","nfl":"JAX","draft":"13.02","by":null,"kept":0,"cost":12,"why":"Drafted in round 13, so the keeper price is a 12th.","section":"start","slot":"DEF","status":"pending"},{"id":"12545","name":"Tyler Shough","pos":"QB","nfl":"NO","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"12507","name":"Omarion Hampton","pos":"RB","nfl":"LAC","draft":"3.02","by":null,"kept":1,"cost":1,"why":"Kept 1x already (counts as a round 4 pick). A 2nd-year keep costs 4 − 3 = 1st round.","section":"bench","slot":"BN","status":"pending"},{"id":"7526","name":"Jaylen Waddle","pos":"WR","nfl":"DEN","draft":"4.09","by":null,"kept":0,"cost":3,"why":"Drafted in round 4, so the keeper price is a 3rd.","section":"bench","slot":"BN","status":"pending"},{"id":"12499","name":"Elic Ayomanor","pos":"WR","nfl":"TEN","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"10236","name":"Dalton Kincaid","pos":"TE","nfl":"BUF","draft":"10.09","by":null,"kept":0,"cost":9,"why":"Drafted in round 10, so the keeper price is a 9th.","section":"bench","slot":"BN","status":"pending"}]},{"rid":2,"owner":"Jake","team":"Emeka Mistake","avatar":"https://sleepercdn.com/uploads/041b87652e0a995b59740d9d2f71264f.jpg","record":"4–9","players":[{"id":"8183","name":"Brock Purdy","pos":"QB","nfl":"SF","draft":"14.07","by":"Seif","kept":0,"cost":13,"why":"Drafted in round 14, so the keeper price is a 13th.","section":"start","slot":"QB","status":"pending"},{"id":"7588","name":"Javonte Williams","pos":"RB","nfl":"DAL","draft":"9.07","by":null,"kept":1,"cost":7,"why":"Kept 1x already (counts as a round 10 pick). A 2nd-year keep costs 10 − 3 = 7th round.","section":"start","slot":"RB","status":"pending"},{"id":"12533","name":"Jacory Croskey-Merritt","pos":"RB","nfl":"WAS","draft":"12.09","by":"Neil","kept":0,"cost":11,"why":"Drafted in round 12, so the keeper price is a 11th.","section":"start","slot":"RB","status":"pending"},{"id":"13279","name":"Carnell Tate","pos":"WR","nfl":"TEN","draft":"7.01","by":"Kris","kept":0,"cost":6,"why":"Drafted in round 7, so the keeper price is a 6th.","section":"start","slot":"WR","status":"pending"},{"id":"8137","name":"George Pickens","pos":"WR","nfl":"DAL","draft":"3.07","by":null,"kept":0,"cost":2,"why":"Drafted in round 3, so the keeper price is a 2nd.","section":"start","slot":"WR","status":"pending"},{"id":"7553","name":"Kyle Pitts Sr.","pos":"TE","nfl":"ATL","draft":"8.09","by":"Neil","kept":0,"cost":7,"why":"Drafted in round 8, so the keeper price is a 7th.","section":"start","slot":"TE","status":"pending","gone":true},{"id":"12514","name":"Emeka Egbuka","pos":"WR","nfl":"TB","draft":"4.04","by":null,"kept":0,"cost":3,"why":"Drafted in round 4, so the keeper price is a 3rd.","section":"start","slot":"FLEX","status":"pending"},{"id":"13968","name":"Drew Stevens","pos":"K","nfl":"WAS","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"K","status":"pending"},{"id":"TB","name":"TB D/ST","pos":"DEF","nfl":"TB","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"DEF","status":"pending"},{"id":"12522","name":"Cam Ward","pos":"QB","nfl":"TEN","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"4866","name":"Saquon Barkley","pos":"RB","nfl":"PHI","draft":"1.07","by":null,"kept":0,"cost":null,"why":"Drafted in round 1. Only 3rd-round-or-later picks can be kept.","section":"bench","slot":"BN","status":"no"},{"id":"3198","name":"Derrick Henry","pos":"RB","nfl":"BAL","draft":"2.04","by":null,"kept":0,"cost":null,"why":"Drafted in round 2. Only 3rd-round-or-later picks can be kept.","section":"bench","slot":"BN","status":"no"},{"id":"12469","name":"Dylan Sampson","pos":"RB","nfl":"CLE","draft":null,"by":null,"kept":0,"cost":null,"why":"Not on this roster at the end of Week 13. Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"added","status":"no"},{"id":"2133","name":"Davante Adams","pos":"WR","nfl":"LAR","draft":"5.07","by":null,"kept":0,"cost":4,"why":"Drafted in round 5, so the keeper price is a 4th.","section":"bench","slot":"BN","status":"pending"},{"id":"9487","name":"Parker Washington","pos":"WR","nfl":"JAX","draft":"6.04","by":null,"kept":0,"cost":5,"why":"Drafted in round 6, so the keeper price is a 5th.","section":"bench","slot":"BN","status":"pending"},{"id":"3214","name":"Hunter Henry","pos":"TE","nfl":"NE","draft":null,"by":null,"kept":0,"cost":null,"why":"Not on this roster at the end of Week 13. Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"added","status":"no"},{"id":"PIT","name":"PIT D/ST","pos":"DEF","nfl":"PIT","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending","gone":true}]},{"rid":1,"owner":"Joel","team":"JOELLM","avatar":"https://sleepercdn.com/uploads/89d3e43f26c37d2e3aabd23a5b7b40f9.png","record":"3–10","players":[{"id":"7523","name":"Trevor Lawrence","pos":"QB","nfl":"JAX","draft":"10.01","by":null,"kept":0,"cost":9,"why":"Drafted in round 10, so the keeper price is a 9th.","section":"start","slot":"QB","status":"pending"},{"id":"11584","name":"Bucky Irving","pos":"RB","nfl":"TB","draft":"5.10","by":null,"kept":0,"cost":4,"why":"Drafted in round 5, so the keeper price is a 4th.","section":"start","slot":"RB","status":"pending"},{"id":"11586","name":"Blake Corum","pos":"RB","nfl":"LAR","draft":"12.07","by":"Seif","kept":0,"cost":11,"why":"Drafted in round 12, so the keeper price is a 11th.","section":"start","slot":"RB","status":"pending"},{"id":"8148","name":"Jameson Williams","pos":"WR","nfl":"DET","draft":"6.01","by":null,"kept":0,"cost":5,"why":"Drafted in round 6, so the keeper price is a 5th.","section":"start","slot":"WR","status":"pending"},{"id":"2449","name":"Stefon Diggs","pos":"WR","nfl":"WAS","draft":"10.10","by":"Kris","kept":0,"cost":9,"why":"Drafted in round 10, so the keeper price is a 9th.","section":"start","slot":"WR","status":"pending"},{"id":"5001","name":"Dalton Schultz","pos":"TE","nfl":"HOU","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"TE","status":"pending"},{"id":"7525","name":"DeVonta Smith","pos":"WR","nfl":"PHI","draft":"3.10","by":null,"kept":0,"cost":2,"why":"Drafted in round 3, so the keeper price is a 2nd.","section":"start","slot":"FLEX","status":"pending"},{"id":"11786","name":"Cam Little","pos":"K","nfl":"JAX","draft":"13.10","by":null,"kept":0,"cost":12,"why":"Drafted in round 13, so the keeper price is a 12th.","section":"start","slot":"K","status":"pending"},{"id":"KC","name":"KC D/ST","pos":"DEF","nfl":"KC","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"start","slot":"DEF","status":"pending"},{"id":"13298","name":"KC Concepcion Jr.","pos":"WR","nfl":"CLE","draft":"10.02","by":"Tony","kept":0,"cost":9,"why":"Drafted in round 10, so the keeper price is a 9th.","section":"bench","slot":"BN","status":"pending"},{"id":"9500","name":"Josh Downs","pos":"WR","nfl":"KC","draft":"13.04","by":"Seif","kept":0,"cost":12,"why":"Drafted in round 13, so the keeper price is a 12th.","section":"bench","slot":"BN","status":"pending"},{"id":"11834","name":"Devaughn Vele","pos":"WR","nfl":"NO","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"11646","name":"Jalen Coker","pos":"WR","nfl":"CAR","draft":null,"by":null,"kept":0,"cost":null,"why":"Undrafted: costs the locked ADP round + 2 (ADP locks one week before the draft).","section":"bench","slot":"BN","status":"pending"},{"id":"5022","name":"Dallas Goedert","pos":"TE","nfl":"PHI","draft":"11.10","by":null,"kept":0,"cost":10,"why":"Drafted in round 11, so the keeper price is a 10th.","section":"bench","slot":"BN","status":"pending"}]}]};
+
+const POSITIONS = ["QB", "RB", "WR", "TE", "K", "DEF"];
+const state = { query: "", positions: new Set(POSITIONS), keeperOnly: false };
+const grid = document.getElementById("grid");
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function ordinal(n) {
+  if (n % 100 >= 11 && n % 100 <= 13) return `${n}th`;
+  return n + ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+}
+
+function origin(p) {
+  if (!p.draft) return `<span class="pick">Undrafted</span>`;
+  const by = p.by ? ` by ${esc(p.by)}` : "";
+  return `<span class="pick">${p.kept ? "Kept" : "Drafted"} ${esc(p.draft)}${by}</span>`;
+}
+
+function costCell(p) {
+  if (p.status === "no") return `<span class="cost none">&mdash;</span>`;
+  if (p.cost == null) return `<span class="cost adp" title="${esc(p.why)}">ADP+2</span>`;
+  return `<span class="cost" title="${esc(p.why)}">${ordinal(p.cost)}</span>`;
+}
+
+function mark(p) {
+  const L = DATA;
+  if (p.status === "yes")
+    return `<span class="tag held" title="On this roster at the end of Week ${L.reg} and Week ${L.post}">&#10003;</span>`;
+  if (p.status === "pending")
+    return `<span class="tag pending" title="On this roster at the end of Week ${L.reg}. Still has to be here at the end of Week ${L.post}.">&#10003;</span>`;
+  return `<span class="tag miss" title="${esc(p.why)}">&#10007;</span>`;
+}
+
+function playerRow(p) {
+  const slot = p.section === "added" ? "NEW" : p.slot || "BN";
+  const slotClass = ["FLEX", "BN", "NEW"].includes(slot) ? "FLEX" : slot;
+  const tags =
+    (p.kept ? `<span class="tag keep" title="${esc(p.why)}">${ordinal(p.kept + 1)}-YR KEEP</span>` : "") +
+    (p.gone ? `<span class="tag other" title="Dropped or traded since Week ${DATA.reg}. Has to be back on this roster at the end of Week ${DATA.post} to be kept.">GONE NOW</span>` : "");
+  return `<tr class="row"
+      data-name="${esc(p.name.toLowerCase())} ${esc((p.nfl || "").toLowerCase())}"
+      data-pos="${esc(p.pos)}"
+      data-keep="${p.status === "no" ? 0 : 1}">
+    <td class="slot"><span class="pos-pill ${slotClass}">${esc(slot === "DEF" ? "DST" : slot)}</span></td>
+    <td class="name">
+      <div class="pname">${esc(p.name)} ${mark(p)}${tags}</div>
+      <div class="pmeta">${esc(p.pos)}${p.nfl ? " · " + esc(p.nfl) : ""} · ${origin(p)}</div>
+    </td>
+    <td class="costcol">${costCell(p)}</td>
+  </tr>`;
+}
+
+function body(rows, label, cls) {
+  if (!rows.length) return "";
+  return `${label ? `<div class="section-label ${cls}-label">${label}</div>` : ""}
+    <table><tbody class="${cls}-body">${rows.map(playerRow).join("")}</tbody></table>`;
+}
+
+function teamCard(t) {
+  const by = (s) => t.players.filter((p) => p.section === s);
+  const kept = t.players.filter((p) => p.status !== "no").length;
+  return `<section class="team" data-owner="${esc(t.owner.toLowerCase())} ${esc(t.team.toLowerCase())}">
+    <div class="team-head">
+      <img class="avatar" src="${esc(t.avatar)}" alt="" loading="lazy">
+      <div class="team-id">
+        <div class="team-name">${esc(t.team)}</div>
+        <div class="team-owner">${esc(t.owner)} · ${esc(t.record)}</div>
+      </div>
+      <div class="team-meta"><div class="badge p4" title="Players who can still be kept">${kept} keepable</div></div>
+    </div>
+    <div class="col-head"><span>Player</span><span>${DATA.next} cost</span></div>
+    ${body(by("start"), "", "starter")}
+    ${body(by("bench"), "Bench", "bench")}
+    ${body(by("added"), `Added after Week ${DATA.reg}`, "added")}
+  </section>`;
+}
+
+function applyFilters() {
+  const q = state.query.trim().toLowerCase();
+  let shown = 0, teams = 0;
+  grid.querySelectorAll(".team").forEach((card) => {
+    const ownerHit = q && card.dataset.owner.includes(q);
+    let hits = 0;
+    card.querySelectorAll("tr.row").forEach((row) => {
+      const d = row.dataset;
+      const hit = q ? d.name.includes(q) : false;
+      const visible = state.positions.has(d.pos) && (!state.keeperOnly || d.keep === "1") && (!q || hit || ownerHit);
+      row.classList.toggle("hidden", !visible);
+      row.classList.toggle("hit", Boolean(visible && hit));
+      if (visible) { shown++; hits++; }
+    });
+    card.querySelectorAll(".section-label").forEach((lab) => {
+      const tb = lab.nextElementSibling;
+      lab.style.display = [...tb.querySelectorAll("tr.row")].some((r) => !r.classList.contains("hidden")) ? "" : "none";
+    });
+    card.classList.toggle("hidden", hits === 0);
+    if (hits) teams++;
+  });
+  document.getElementById("count").textContent =
+    `${shown} player${shown === 1 ? "" : "s"} · ${teams} team${teams === 1 ? "" : "s"}`;
+  document.getElementById("emptyMsg").classList.toggle("hidden", shown > 0);
+}
+
+function buildChips() {
+  const wrap = document.getElementById("posChips");
+  wrap.innerHTML = POSITIONS.map(
+    (p) => `<button type="button" class="chip on" data-pos="${p}" aria-pressed="true">${p === "DEF" ? "DST" : p}</button>`
+  ).join("");
+  wrap.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const p = chip.dataset.pos;
+      state.positions.has(p) ? state.positions.delete(p) : state.positions.add(p);
+      chip.classList.toggle("on", state.positions.has(p));
+      chip.setAttribute("aria-pressed", state.positions.has(p));
+      applyFilters();
+    });
+  });
+}
+
+function init() {
+  const L = DATA;
+  document.getElementById("statusLine").innerHTML = L.final
+    ? `<b>Final.</b> Rosters at the end of Week ${L.post}. A &#10003; was on the same roster at the end of Week ${L.reg} and Week ${L.post}.`
+    : `<b>Showing rosters at the end of Week ${L.reg}</b>, the last week of the regular season. ` +
+      `Nothing is final until the end of Week ${L.post}: a player also has to still be on the same roster then.`;
+  document.getElementById("legend").innerHTML =
+    `<h2>Key</h2>` +
+    (L.final
+      ? `<p><span class="tag held">&#10003;</span> Can be kept: on this roster at the end of Week ${L.reg} and Week ${L.post}.</p>`
+      : `<p><span class="tag pending">&#10003;</span> On this roster at the end of Week ${L.reg}. Keepable if still here at the end of Week ${L.post}.</p>` +
+        `<p><span class="tag other">GONE NOW</span> On the Week ${L.reg} roster but dropped or traded since. Has to be back by the end of Week ${L.post}.</p>`) +
+    `<p><span class="tag miss">&#10007;</span> Can't be kept: drafted in round 1 or 2, a repeat keep that runs past the 1st round, or not on this roster at the end of Week ${L.reg}.</p>` +
+    `<p><span class="tag keep">2ND-YR KEEP</span> Kept for ${L.season}, so the price is the original round minus 3 (minus 9 for a third year).</p>` +
+    `<p><b>${L.next} cost</b> is the round it takes to keep the player. Undrafted players cost their ${L.next} ADP round + 2, once ADP locks a week before the draft. Hover or tap a price for the math.</p>` +
+    `<p>${L.season} keepers are listed on the <a href="../../2026-keepers/">${L.season} Keepers</a> page.</p>`;
+  document.getElementById("foot").innerHTML =
+    `Rosters from Sleeper: Week ${L.final ? L.post : L.reg} lineups${L.final ? "" : ", plus current rosters for drops and pickups"}, pulled ${esc(L.through)}. ` +
+    `Draft slots from the ${L.season} Sleeper draft.`;
+
+  grid.innerHTML = L.teams.map(teamCard).join("");
+  buildChips();
+  applyFilters();
+
+  document.getElementById("search").addEventListener("input", (e) => {
+    state.query = e.target.value;
+    applyFilters();
+  });
+  const keeper = document.getElementById("keeperOnly");
+  keeper.addEventListener("click", () => {
+    state.keeperOnly = !state.keeperOnly;
+    keeper.classList.toggle("on", state.keeperOnly);
+    keeper.setAttribute("aria-pressed", state.keeperOnly);
+    applyFilters();
+  });
+}
+
+init();
+</script>
+</body>
+</html>

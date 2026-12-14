@@ -21,6 +21,10 @@ Week N's page (`this-season/power-rankings-week-N/index.html`) recaps week N-1 a
 - League settings (league id, owner names by Sleeper roster_id, timezone, week-1 Tuesday) are in `tools/league.json`. Update it each new season.
 - Plain `git` commits outside Claude Code: run `python3 tools/ff.py setup` once per clone to turn on the same check as a git pre-commit hook.
 
+## Keeper eligibility page
+
+`this-season/keepers-2027/index.html` shows who can be kept next season. Its data line and "Updated" date come from `python3 tools/keepers.py`; don't hand-edit them. Until Week 17 is final it shows Week 13 rosters (flagging drops and later pickups). Once Sleeper finishes scoring Week 17, rerun it and it switches to final ✓/✗. Last year's keepers and their original rounds are in `tools/league.json` under `keepers.kept_before`.
+
 ## George Pick'ems
 
 The weekly pick'ems update is documented in `AGENTS.md`:

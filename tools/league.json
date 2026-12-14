@@ -6,5 +6,24 @@
   "owners": {
     "1": "Joel", "2": "Jake", "3": "Tony", "4": "Seif", "5": "Kris",
     "6": "CJ", "7": "Neil", "8": "Andy", "9": "PJ", "10": "Pangy"
+  },
+  "keepers": {
+    "page": "this-season/keepers-2027/index.html",
+    "next_season": 2027,
+    "regular_season_end": 13,
+    "postseason_end": 17,
+    "kept_before": {
+      "_how": "Players kept going into this season, by Sleeper id. origin = the round they count as drafted in (undrafted: locked ADP round + 3); times = how many years they've been kept so far.",
+      "9488":  {"name": "Jaxon Smith-Njigba", "origin": 3, "times": 1},
+      "12507": {"name": "Omarion Hampton", "origin": 4, "times": 1},
+      "12519": {"name": "Luther Burden", "origin": 9, "times": 1},
+      "11604": {"name": "Brock Bowers", "origin": 11, "times": 2},
+      "8144":  {"name": "Chris Olave", "origin": 7, "times": 1},
+      "8138":  {"name": "James Cook", "origin": 3, "times": 1},
+      "7588":  {"name": "Javonte Williams", "origin": 10, "times": 1},
+      "12481": {"name": "Cam Skattebo", "origin": 9, "times": 1},
+      "12518": {"name": "Tyler Warren", "origin": 8, "times": 1},
+      "8126":  {"name": "Wan'Dale Robinson", "origin": 13, "times": 1}
+    }
   }
 }
