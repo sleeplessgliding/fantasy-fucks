@@ -309,3 +309,8 @@ header.page h1 {
 .big-moves h2 .rank-grade.is-move-3 .rank-move { font-size: 24px; }
 .big-moves h2 .rank-grade.is-move-4 .rank-move,
 .big-moves h2 .rank-grade.is-move-5 .rank-move { font-size: 30px; }
+
+/* YouTube embeds (walk-up songs): full width, 16:9 */
+.prose .video-embed { margin: 12px 0 4px; }
+.prose .video-embed iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; background: var(--border); }
+.prose .video-caption { margin-top: 0; color: var(--text-dim); font: 500 12px/1.4 var(--font-mono); }
