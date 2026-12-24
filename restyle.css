@@ -317,3 +317,15 @@ header.page h1 {
 
 /* award write-ups that run more than one paragraph */
 .award > p:not([class]) + p:not([class]) { margin-top: .6em; }
+
+/* Matchup subhead directly under a section heading: smaller, no rule */
+.prose > h2.is-matchup {
+  margin-top: .6em;
+  padding-top: 0;
+  border-top: 0;
+  font-size: clamp(1.35rem, 4.2cqi, 1.9rem);
+  line-height: 1.05;
+}
+
+/* Subhead directly under a section heading: same size, no rule */
+.prose > h2.no-rule { margin-top: .6em; padding-top: 0; border-top: 0; }
